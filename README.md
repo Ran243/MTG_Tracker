@@ -1,4 +1,4 @@
-# MTGO Match History
+# MTG Match Tracker
 
 Your Magic: The Gathering Online match history, read from the logs MTGO saves
 on your computer: win rates, decks and archetypes, matchups, and how each card

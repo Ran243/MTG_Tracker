@@ -55,8 +55,8 @@ class Sidebar(QFrame):
         stack = QVBoxLayout(names)
         stack.setContentsMargins(0, 0, 0, 0)
         stack.setSpacing(0)
-        stack.addWidget(Text("MTGO", "brand"))
-        stack.addWidget(Text("Match history", "small"))
+        stack.addWidget(Text("MTG", "brand"))
+        stack.addWidget(Text("Match tracker", "small"))
         box.addWidget(HBox(self.logo, names, None, spacing=10))
         box.addSpacing(24)
         self.nav = {}
@@ -221,7 +221,7 @@ class Header(QWidget):
 class MainWindow(QMainWindow):
     """The window, and what ties its parts together."""
 
-    TITLE = "MTGO Match History"
+    TITLE = "MTG Match Tracker"
     # pages that are views of the deck stats page now, as settings from before have them
     OLD_PAGES = {"decks": DeckStatsPage.STATS, "cardstats": DeckStatsPage.STATS,
                  "deckview": DeckStatsPage.LIST}
