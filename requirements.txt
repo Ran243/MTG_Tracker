@@ -1,0 +1,2 @@
+# Only mtgo_gui.py needs this; mtgo_scraper.py runs on plain Python.
+PySide6-Essentials>=6.5

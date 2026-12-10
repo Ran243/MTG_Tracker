@@ -1,0 +1,8 @@
+# Your own data: the results folder (match history, card pictures, downloads)
+# and the window's settings stay on this computer
+mtgo_export/
+mtgo_gui_settings.json
+
+# Python's caches
+__pycache__/
+*.py[cod]

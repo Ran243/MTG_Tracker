@@ -1,0 +1,12 @@
+Mana symbols
+
+These SVG files are the mana symbols as Scryfall draws them, downloaded from
+its list of card symbols (https://api.scryfall.com/symbology; the files are
+from svgs.scryfall.io) in December 2026: every symbol that stands for mana,
+the joke sets' symbols left out. symbols.json says which file has each
+symbol, written as costs write it inside the braces ("G/W" for {G/W}), a
+hybrid symbol both ways round.
+
+The mana symbols are trademarks and copyright of Wizards of the Coast LLC.
+They're used here as Wizards of the Coast's Fan Content Policy allows. This
+program isn't approved or endorsed by Wizards of the Coast or by Scryfall.
