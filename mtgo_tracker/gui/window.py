@@ -382,7 +382,7 @@ class MainWindow(QMainWindow):
             self.load_results(self.workspace.results_folder(self.settings["out"]))
         elif key in ("period_days", "deck", "venue", "recent_months"):
             self.refresh_pages()
-        elif key == "faced_nonlands":  # one switch was flipped: the other says the same
+        elif key == "faced_nonlands":  # one Remove lands was ticked or cleared: so is the other
             on = self.settings[key]
             self.overview.set_nonlands(on)
             self.card_stats.set_nonlands(on)
@@ -800,7 +800,7 @@ class MainWindow(QMainWindow):
         before cards.csv don't), for the opponents' cards to leave them out:
         now, or if an update is running, with it (it writes cards.csv too)."""
         self.waiting_for_lands = True
-        self.overview.lands_asked()  # every Remove lands switch shows on meanwhile
+        self.overview.lands_asked()  # every Remove lands shows ticked meanwhile
         self.card_stats.lands_asked()
         if self.runner.running:
             self.toast.show_message("The lands go once this update is done")
@@ -898,11 +898,10 @@ class MainWindow(QMainWindow):
         self.sidebar.set_status("Reading your MTGO logs…")
         self.runner.start(command)
 
-    def update_failed_to_start(self, python):
+    def update_failed_to_start(self, trouble):
         self.set_running(False)
         self.sidebar.set_status(self.results.status())
-        QMessageBox.warning(self, self.TITLE, f"Couldn't start Python to run "
-                            f"{self.workspace.SCRAPER}:\n{python}")
+        QMessageBox.warning(self, self.TITLE, trouble)
 
     def update_finished(self, outcome):
         self.set_running(False)

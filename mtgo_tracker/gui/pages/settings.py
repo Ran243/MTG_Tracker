@@ -116,7 +116,8 @@ class SettingsPage(Page):
         browse_decks.clicked.connect(self.browse_decks)
         self.add(form, 2, "Deck signatures", HBox(self.decks, browse_decks),
                  "Optional: a decks.txt that names your opponents' decks from cards they played. "
-                 "The top of mtgo_scraper.py shows the format.")
+                 "A line for each deck: its name, a colon, then cards split by semicolons "
+                 "(Burn: Lava Spike; Rift Bolt).")
         return card
 
     def look_card(self):

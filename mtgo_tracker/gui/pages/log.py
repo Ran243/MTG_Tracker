@@ -10,7 +10,7 @@ from .base import Page
 
 class LogPage(Page):
     key, title = "log", "Log"
-    fixed_note = "What mtgo_scraper.py printed during the last update"
+    fixed_note = "What the scraper printed during the last update"
 
     def __init__(self):
         super().__init__()
@@ -22,7 +22,7 @@ class LogPage(Page):
         self.text.setFont(theme.font(9.5, family="mono"))
         self.text.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
         self.text.setPlaceholderText("Nothing yet. When you press Update results, what "
-                                     "mtgo_scraper.py prints shows up here.")
+                                     "the scraper prints shows up here.")
         card.body.addWidget(self.text)
         layout.addWidget(card)
 

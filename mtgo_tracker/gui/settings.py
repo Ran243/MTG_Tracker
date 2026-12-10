@@ -1,9 +1,9 @@
 """Where things are, and what the window remembers between runs.
 
-Workspace is the folder mtgo_scraper.py and mtgo_gui.py are in, and the paths
-worked out from it. Settings holds the choices made in the window and saves
-them as JSON (mtgo_gui_settings.json, beside the scripts) a moment after the
-last change.
+Workspace is the folder mtgo_scraper.py and mtgo_gui.py are in (for the app,
+a folder of its own: see bundle), and the paths worked out from it. Settings
+holds the choices made in the window and saves them as JSON
+(mtgo_gui_settings.json, in that folder) a moment after the last change.
 """
 
 import json
@@ -12,21 +12,24 @@ import os
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from ..recency import RecentDecks
+from . import bundle
 from .data import Scope
 
 PROJECT_FOLDER = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 class Workspace:
-    """The scripts' folder and the paths worked out from it: the scraper the
-    window runs, the settings file and the default results folder. Paths
-    typed into Settings are relative to it."""
+    """The folder the window keeps its settings and results in, the scripts'
+    (for the app, its own: see bundle), and the paths worked out from it: the
+    scraper the window runs, the settings file and the default results
+    folder. Paths typed into Settings are relative to it."""
 
     SCRAPER = "mtgo_scraper.py"
     SETTINGS = "mtgo_gui_settings.json"
     RESULTS = "mtgo_export"
 
-    def __init__(self, folder=PROJECT_FOLDER, settings_file=None):
+    def __init__(self, folder=None, settings_file=None):
+        folder = folder or (bundle.data_folder() if bundle.frozen() else PROJECT_FOLDER)
         self.folder = folder
         self.scraper = os.path.join(folder, self.SCRAPER)
         self.settings_file = settings_file or os.path.join(folder, self.SETTINGS)

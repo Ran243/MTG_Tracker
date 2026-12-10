@@ -6,3 +6,7 @@ mtgo_gui_settings.json
 # Python's caches
 __pycache__/
 *.py[cod]
+
+# The app's build (python packaging/build_app.py)
+build/
+dist/

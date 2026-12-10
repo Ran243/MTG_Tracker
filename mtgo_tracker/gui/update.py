@@ -1,10 +1,12 @@
 """Running mtgo_scraper.py in the background, as Update results does.
 
-ScraperCommand turns the settings into a command line (or says what's wrong
-with them); UpdateRunner runs it and reports what it prints; UpdateOutcome is
-how it ended.
+A Scraper is how to start it: ScriptScraper runs mtgo_scraper.py with this
+Python, AppScraper the app itself as the scraper (see bundle). ScraperCommand
+turns the settings into its command line (or says what's wrong with them);
+UpdateRunner runs it and reports what it prints; UpdateOutcome is how it ended.
 """
 
+import abc
 import codecs
 import os
 import shlex
@@ -13,6 +15,7 @@ import sys
 
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, Signal
 
+from . import bundle
 from .data import parse_date
 
 
@@ -27,12 +30,76 @@ def python_exe():
     return exe
 
 
-class ScraperCommand:
-    """mtgo_scraper.py's arguments for the settings. problem says what's wrong
-    with them instead, when something is (then argv is None)."""
+class Scraper(abc.ABC):
+    """How the window starts the scraper: a program, and the arguments it's
+    given before the scraper's own."""
 
-    def __init__(self, settings, workspace):
+    @staticmethod
+    def for_workspace(workspace):
+        """The scripts' way, or the app's."""
+        return AppScraper() if bundle.frozen() else ScriptScraper(workspace.scraper)
+
+    @abc.abstractmethod
+    def program(self):
+        """The program to start."""
+
+    @abc.abstractmethod
+    def lead(self):
+        """Its arguments before the scraper's own."""
+
+    @abc.abstractmethod
+    def typed(self):
+        """The start of the command as you'd type it, before the scraper's own arguments."""
+
+    @abc.abstractmethod
+    def trouble(self, program):
+        """What to say when the program couldn't be started."""
+
+
+class ScriptScraper(Scraper):
+    """mtgo_scraper.py, run by this Python."""
+
+    def __init__(self, script):
+        self.script = script
+
+    def program(self):
+        return python_exe()
+
+    def lead(self):
+        return ["-u", self.script]
+
+    def typed(self):
+        return ["python", os.path.basename(self.script)]
+
+    def trouble(self, program):
+        return f"Couldn't start Python to run {os.path.basename(self.script)}:\n{program}"
+
+
+class AppScraper(Scraper):
+    """The app itself, run as the scraper: it has no Python or scripts
+    beside it to run (see bundle)."""
+
+    def program(self):
+        return sys.executable
+
+    def lead(self):
+        return [bundle.SCRAPER_FLAG]
+
+    def typed(self):
+        return [os.path.basename(sys.executable), bundle.SCRAPER_FLAG]
+
+    def trouble(self, program):
+        return f"Couldn't start the app again to update your results:\n{program}"
+
+
+class ScraperCommand:
+    """The scraper's arguments for the settings, and how to start it (a
+    Scraper). problem says what's wrong with them instead, when something is
+    (then argv is None)."""
+
+    def __init__(self, settings, workspace, scraper=None):
         self.workspace = workspace
+        self.scraper = scraper or Scraper.for_workspace(workspace)
         self.out = workspace.results_folder(settings["out"])
         self.problem = None
         try:
@@ -68,7 +135,7 @@ class ScraperCommand:
 
     def text(self):
         """The command as you'd type it."""
-        parts = ["python", self.workspace.SCRAPER] + self.argv
+        parts = self.scraper.typed() + self.argv
         return subprocess.list2cmdline(parts) if sys.platform == "win32" else shlex.join(parts)
 
 
@@ -101,15 +168,15 @@ class UpdateOutcome:
         text = "\n".join(lines[-12:])
         for advice, here in self.CLI_ADVICE:
             text = text.replace(advice, here)
-        return text or f"mtgo_scraper.py stopped with exit code {self.code}."
+        return text or f"The scraper stopped with exit code {self.code}."
 
 
 class UpdateRunner(QObject):
     """Runs a ScraperCommand in another process.
 
     output sends what it prints as it prints it, progress the latest line
-    worth showing on its own, and finished an UpdateOutcome. If Python can't
-    be started at all, failed_to_start sends which Python it tried instead."""
+    worth showing on its own, and finished an UpdateOutcome. If it can't be
+    started at all, failed_to_start sends what to say about it instead."""
 
     output = Signal(str)
     progress = Signal(str)
@@ -119,6 +186,7 @@ class UpdateRunner(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.proc = None
+        self.scraper = None  # the Scraper of the run, while one runs
         self.decoder = None
         self.printed = []
         self.stopping = False
@@ -131,8 +199,9 @@ class UpdateRunner(QObject):
         if self.running:
             return
         proc = QProcess(self)
-        proc.setProgram(python_exe())
-        proc.setArguments(["-u", command.workspace.scraper] + command.argv)
+        self.scraper = command.scraper
+        proc.setProgram(self.scraper.program())
+        proc.setArguments(self.scraper.lead() + command.argv)
         proc.setWorkingDirectory(command.workspace.folder)
         env = QProcessEnvironment.systemEnvironment()
         env.insert("PYTHONIOENCODING", "utf-8")  # card names aren't all ASCII
@@ -174,8 +243,9 @@ class UpdateRunner(QObject):
     def error(self, error):
         if error != QProcess.ProcessError.FailedToStart or not self.running:
             return  # a crash or a stop also ends in done()
+        program, scraper = self.proc.program(), self.scraper
         self.release()
-        self.failed_to_start.emit(python_exe())
+        self.failed_to_start.emit(scraper.trouble(program))
 
     def done(self, code, status):
         if not self.running:
@@ -189,4 +259,4 @@ class UpdateRunner(QObject):
 
     def release(self):
         self.proc.deleteLater()
-        self.proc = None
+        self.proc = self.scraper = None

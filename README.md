@@ -1,7 +1,7 @@
 # MTG Match Tracker
 
 Your Magic: The Gathering Online match history, read from the logs MTGO saves
-on your computer: win rates, decks and archetypes, matchups, and how each card
+on your computer: winrates, decks and archetypes, matchups, and how each card
 does. It only reads files MTGO has already saved. It doesn't log in anywhere or
 touch the running client.
 
@@ -22,7 +22,7 @@ python mtgo_gui.py
 
 Press **Update results** (F5) to read your logs, then browse:
 
-- **Overview**: your win rates and form over time, games 1, 2 and 3 on the play
+- **Overview**: your winrates and form over time, games 1, 2 and 3 on the play
   and on the draw, and the archetypes and cards you face most.
 - **Deck stats**: an archetype's decks, how each card does, your matchups, and
   its decklists with card pictures from Scryfall.
@@ -40,6 +40,18 @@ python mtgo_scraper.py
 It writes `matches.csv`, `games.csv`, `decks.csv`, `deck_lists.csv`,
 `cards.csv` and `summary.txt` to `./mtgo_export`. `python mtgo_scraper.py --help`
 lists its options, and the top of `mtgo_scraper.py` explains each file.
+
+## The app
+
+```
+pip install pyinstaller
+python packaging/build_app.py --install
+```
+
+This builds **MTG Match Tracker.exe**, one file that runs without Python, and
+adds it to the Start menu and the desktop. The app keeps its results and
+settings in `%LOCALAPPDATA%\MTG Match Tracker`; the first install copies yours
+there.
 
 ## Your data
 
