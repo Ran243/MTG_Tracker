@@ -33,8 +33,8 @@ from ..pictures import CardPicture
 from ..pips import Pips
 from ..tables import Column, Table, TableRow
 from ..theme import theme
-from ..widgets import (Button, Card, CheckBox, Combo, ElidedLabel, FilterBox, HBox, MeterList,
-                       MeterRow, MiniStat, NameEntry, RateGrid, ScrollPane, SearchBox, Segments,
+from ..widgets import (Button, Card, CheckBox, Combo, ElidedLabel, FilterBox, FittedPane, HBox,
+                       MeterList, MeterRow, MiniStat, NameEntry, RateGrid, SearchBox, Segments,
                        Text, ToolRow, quietly)
 from ..wording import nice_date, percent, plural, record_text, tip_text
 from .base import NO_RESULTS, DataPage
@@ -705,20 +705,19 @@ class CardStatsPage(DataPage):
         self.cards_card.body.addWidget(self.tables, 1)
         lower.addWidget(self.cards_card)
         self.panel_card = Card(margins=(0, 0, 0, 0))
-        self.panel_card.setMinimumWidth(280)
         self.panel_card.setMaximumWidth(420)
         self.panels = QStackedWidget()
         self.panel = CardFigures(pictures)  # your card picked
         self.faced_panel = FacedFigures(pictures)  # theirs
         for panel in (self.panel, self.faced_panel):
-            pane = ScrollPane()
+            pane = FittedPane(280)  # as wide as the card's figures need, so none is cut off
             QVBoxLayout(pane.body).setContentsMargins(0, 0, 0, 0)
             pane.body.layout().addWidget(panel)
             self.panels.addWidget(pane)
         self.panel_card.body.addWidget(self.panels)
         lower.addWidget(self.panel_card)
         lower.setStretchFactor(0, 1)
-        lower.setSizes([900, 300])
+        lower.setSizes([900, 330])  # room for most cards' figures, so picking one moves nothing
         split.addWidget(lower)
         split.setStretchFactor(0, 2)  # in a smaller window both give up room
         split.setStretchFactor(1, 3)

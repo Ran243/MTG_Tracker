@@ -210,6 +210,30 @@ class ScrollPane(QScrollArea):
         self.setWidget(self.body)
 
 
+class FittedPane(ScrollPane):
+    """A ScrollPane never narrower than its contents need, nor than least:
+    it doesn't scroll sideways, so what didn't fit would be cut off at its
+    right edge."""
+
+    least = 0  # till __init__ sets it: the scroll area hears from its body from setWidget on
+
+    def __init__(self, least):
+        super().__init__()
+        self.least = least
+        self.setMinimumWidth(least)
+        self.body.installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if watched is self.body and event.type() == QEvent.Type.LayoutRequest:  # it changed
+            self.fit_width()
+        return super().eventFilter(watched, event)
+
+    def fit_width(self):
+        """As wide as the contents need, with room for the scroll bar beside them."""
+        need = self.body.minimumSizeHint().width() + self.verticalScrollBar().sizeHint().width()
+        self.setMinimumWidth(max(self.least, need))
+
+
 class Card(QFrame):
     """A rounded panel. Its contents go in .body, under an optional title and note."""
 
