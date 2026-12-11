@@ -1,6 +1,6 @@
 # MTG Match Tracker
 
-Your Magic: The Gathering Online match history, read from the logs MTGO saves
+Scrapes Magic: The Gathering Online match history, read from the logs MTGO saves
 on your computer: winrates, decks and archetypes, matchups, and how each card
 does. It only reads files MTGO has already saved. It doesn't log in anywhere or
 touch the running client.
